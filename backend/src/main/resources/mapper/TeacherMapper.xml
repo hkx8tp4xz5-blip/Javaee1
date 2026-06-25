@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.college.mapper.TeacherMapper">
+
+    <resultMap id="BaseResultMap" type="com.college.entity.Teacher">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="title" property="title"/>
+        <result column="photo_url" property="photoUrl"/>
+        <result column="intro" property="intro"/>
+        <result column="research_area" property="researchArea"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT id, name, title, photo_url, intro, research_area, sort_order, created_at
+        FROM teacher
+        ORDER BY sort_order ASC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher (name, title, photo_url, intro, research_area, sort_order, created_at)
+        VALUES (#{name}, #{title}, #{photoUrl}, #{intro}, #{researchArea}, #{sortOrder}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE teacher
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="photoUrl != null">photo_url = #{photoUrl},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="researchArea != null">research_area = #{researchArea},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM teacher WHERE id = #{id}
+    </delete>
+
+</mapper>

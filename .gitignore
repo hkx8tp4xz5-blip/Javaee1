@@ -1,0 +1,36 @@
+# Java
+*.class
+*.jar
+*.war
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node
+node_modules/
+dist/
+*.log
+
+# Maven Wrapper (keep mvnw, but not the jar)
+!mvnw.cmd
+!mvnw
+.mvn/wrapper/maven-wrapper.jar
+
+# Brainstorm visual companion
+.superpowers/
+
+# Uploads
+/uploads
