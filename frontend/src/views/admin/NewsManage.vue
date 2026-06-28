@@ -1,5 +1,5 @@
 <template>
-  <div class="news-manage">
+  <div class="news-manage fade-in">
     <!-- 标题与操作栏 -->
     <div class="manage-header">
       <h2>新闻管理</h2>
@@ -9,6 +9,28 @@
       </el-button>
     </div>
 
+    <!-- 筛选栏 -->
+    <div class="manage-filter">
+      <el-select v-model="filterCategory" placeholder="分类筛选" clearable size="default" @change="handleFilter">
+        <el-option label="全部" value="" />
+        <el-option label="新闻动态" value="新闻动态" />
+        <el-option label="通知公告" value="通知公告" />
+        <el-option label="学术活动" value="学术活动" />
+        <el-option label="综合" value="综合" />
+      </el-select>
+      <el-input
+        v-model="keyword"
+        placeholder="搜索标题..."
+        :prefix-icon="Search"
+        clearable
+        size="default"
+        style="width: 240px"
+        @keyup.enter="handleFilter"
+        @clear="handleFilter"
+      />
+      <el-button :icon="Search" @click="handleFilter">搜索</el-button>
+    </div>
+
     <!-- 表格 -->
     <el-table
       :data="newsList"
@@ -16,12 +38,13 @@
       border
       stripe
       style="width: 100%"
+      class="manage-table"
     >
       <el-table-column type="index" label="#" width="50" align="center" />
       <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
       <el-table-column prop="category" label="分类" width="120" align="center">
         <template #default="{ row }">
-          <el-tag :type="tagType(row.category)" size="small">
+          <el-tag :type="tagType(row.category)" size="small" effect="plain">
             {{ row.category || '综合' }}
           </el-tag>
         </template>
@@ -49,7 +72,8 @@
         v-model:current-page="currentPage"
         :page-size="pageSize"
         :total="total"
-        layout="prev, pager, next, total"
+        background
+        layout="prev, pager, next, total, jumper"
         @current-change="fetchData"
       />
     </div>
@@ -60,6 +84,7 @@
       :title="isEdit ? '编辑新闻' : '新增新闻'"
       width="700px"
       :close-on-click-modal="false"
+      class="manage-dialog"
     >
       <el-form
         ref="formRef"
@@ -113,6 +138,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import newsApi from '../../api/news'
 
 const newsList = ref([])
@@ -120,6 +146,8 @@ const loading = ref(true)
 const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
+const filterCategory = ref('')
+const keyword = ref('')
 
 // 对话框状态
 const dialogVisible = ref(false)
@@ -152,10 +180,18 @@ function formatDate(dateStr) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+function handleFilter() {
+  currentPage.value = 1
+  fetchData()
+}
+
 async function fetchData() {
   loading.value = true
   try {
-    const res = await newsApi.getList({ page: currentPage.value, pageSize: pageSize.value })
+    const params = { page: currentPage.value, pageSize: pageSize.value }
+    if (filterCategory.value) params.category = filterCategory.value
+    if (keyword.value) params.keyword = keyword.value
+    const res = await newsApi.getList(params)
     if (Array.isArray(res)) {
       newsList.value = res
       total.value = res.length
@@ -233,6 +269,10 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
+.news-manage {
+  animation: fade-in 0.5s ease forwards;
+}
+
 .manage-header {
   display: flex;
   justify-content: space-between;
@@ -241,14 +281,84 @@ onMounted(fetchData)
 }
 
 .manage-header h2 {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
+.manage-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+/* ========== 表格美化 ========== */
+.manage-table {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.manage-table :deep(.el-table__header th) {
+  background: linear-gradient(135deg, #0a2a5c 0%, #0d47a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: var(--text-sm) !important;
+  letter-spacing: 0.5px;
+  border: none !important;
+}
+
+.manage-table :deep(.el-table__header th .cell) {
+  color: #ffffff !important;
+}
+
+.manage-table :deep(.el-table__row) {
+  transition: background var(--transition-fast);
+}
+
+.manage-table :deep(.el-table__row:hover > td) {
+  background-color: var(--primary-light) !important;
+}
+
+.manage-table :deep(.el-table__body tr.el-table__row--striped td) {
+  background: #fafbfc;
+}
+
+/* ========== 分页 ========== */
 .pagination-wrapper {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* ========== 对话框美化 ========== */
+.manage-dialog :deep(.el-dialog__header) {
+  background: linear-gradient(135deg, var(--primary-light), #fff);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.manage-dialog :deep(.el-dialog__title) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .manage-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manage-filter .el-input {
+    width: 100% !important;
+  }
+
+  .manage-filter .el-select {
+    width: 100%;
+  }
 }
 </style>

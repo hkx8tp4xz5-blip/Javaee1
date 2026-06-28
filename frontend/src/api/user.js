@@ -6,7 +6,7 @@ const userApi = {
    * @param {Object} data - { username, password }
    */
   login(data) {
-    return request.post('/login', data)
+    return request.post('/user/login', data)
   }
 }
 

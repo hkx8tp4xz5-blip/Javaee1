@@ -18,10 +18,11 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(usernameInput, password) {
     try {
       const res = await userApi.login({ username: usernameInput, password })
-      token.value = res.token
-      username.value = res.username || usernameInput
+      const data = res.data || res
+      token.value = data.token
+      username.value = data.username || usernameInput
       // 持久化存储
-      localStorage.setItem('token', res.token)
+      localStorage.setItem('token', data.token)
       localStorage.setItem('username', username.value)
       ElMessage.success('登录成功')
       return true

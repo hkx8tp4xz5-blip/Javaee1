@@ -5,7 +5,7 @@ const teacherApi = {
    * 获取教师列表
    */
   getList() {
-    return request.get('/teachers')
+    return request.get('/teacher')
   },
 
   /**
@@ -13,7 +13,7 @@ const teacherApi = {
    * @param {Object} data - { name, title, avatar, introduction }
    */
   create(data) {
-    return request.post('/teachers', data)
+    return request.post('/teacher', data)
   },
 
   /**
@@ -22,7 +22,7 @@ const teacherApi = {
    * @param {Object} data
    */
   update(id, data) {
-    return request.put(`/teachers/${id}`, data)
+    return request.put(`/teacher/${id}`, data)
   },
 
   /**
@@ -30,7 +30,7 @@ const teacherApi = {
    * @param {number|string} id
    */
   delete(id) {
-    return request.delete(`/teachers/${id}`)
+    return request.delete(`/teacher/${id}`)
   }
 }
 

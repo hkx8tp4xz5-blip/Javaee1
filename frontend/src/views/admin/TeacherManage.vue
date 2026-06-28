@@ -1,5 +1,5 @@
 <template>
-  <div class="teacher-manage">
+  <div class="teacher-manage fade-in">
     <div class="manage-header">
       <h2>教师管理</h2>
       <el-button type="primary" @click="openDialog()">
@@ -14,9 +14,10 @@
       border
       stripe
       style="width: 100%"
+      class="manage-table"
     >
       <el-table-column type="index" label="#" width="50" align="center" />
-      <el-table-column label="姓名" width="120">
+      <el-table-column label="姓名" width="140">
         <template #default="{ row }">
           <div class="name-cell">
             <div class="name-avatar" :style="{ background: avatarColor(row.name) }">
@@ -27,7 +28,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="title" label="职称" width="150" align="center" />
-      <el-table-column prop="introduction" label="简介" min-width="250" show-overflow-tooltip />
+      <el-table-column prop="introduction" label="简介" min-width="280" show-overflow-tooltip />
       <el-table-column label="操作" width="200" align="center" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link size="small" @click="openDialog(row)">
@@ -46,6 +47,7 @@
       :title="isEdit ? '编辑教师' : '新增教师'"
       width="600px"
       :close-on-click-modal="false"
+      class="manage-dialog"
     >
       <el-form
         ref="formRef"
@@ -195,6 +197,10 @@ onMounted(fetchData)
 </script>
 
 <style scoped>
+.teacher-manage {
+  animation: fade-in 0.5s ease forwards;
+}
+
 .manage-header {
   display: flex;
   justify-content: space-between;
@@ -203,27 +209,71 @@ onMounted(fetchData)
 }
 
 .manage-header h2 {
-  font-size: 20px;
-  font-weight: 600;
-  color: #303133;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ========== 表格美化 ========== */
+.manage-table {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.manage-table :deep(.el-table__header th) {
+  background: linear-gradient(135deg, #0a2a5c 0%, #0d47a1 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: var(--text-sm) !important;
+  letter-spacing: 0.5px;
+  border: none !important;
+}
+
+.manage-table :deep(.el-table__header th .cell) {
+  color: #ffffff !important;
+}
+
+.manage-table :deep(.el-table__row) {
+  transition: background var(--transition-fast);
+}
+
+.manage-table :deep(.el-table__row:hover > td) {
+  background-color: var(--primary-light) !important;
+}
+
+.manage-table :deep(.el-table__body tr.el-table__row--striped td) {
+  background: #fafbfc;
 }
 
 .name-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .name-avatar {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   flex-shrink: 0;
+}
+
+/* ========== 对话框美化 ========== */
+.manage-dialog :deep(.el-dialog__header) {
+  background: linear-gradient(135deg, var(--primary-light), #fff);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.manage-dialog :deep(.el-dialog__title) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 </style>
